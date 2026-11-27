@@ -1,5 +1,5 @@
 import { clamp } from '$lib/utils';
-import type { TagColors, CardColors } from './types';
+import type { CardColors, TagColors } from './types';
 
 export const tagColors: TagColors = {
   default: {
@@ -72,6 +72,16 @@ export const tagColors: TagColors = {
     border: 'dark:border-white',
     text: 'text-white',
     gradient: ''
+  },
+  go: {
+    bg: 'bg-sky-400 dark:bg-slate-800',
+    border: 'dark:border-sky-400',
+    text: 'dark:text-sky-400'
+  },
+  rust: {
+    bg: 'bg-red-300 dark:bg-slate-800',
+    border: 'dark:border-red-300',
+    text: 'dark:text-red-300'
   },
   mysql: {
     bg: 'bg-blue-400 dark:bg-slate-800',

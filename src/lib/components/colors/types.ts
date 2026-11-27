@@ -20,6 +20,8 @@ interface TagColors {
   nestjs: TagColor;
   svelte: TagColor;
   nextjs: TagColor;
+  go: TagColor;
+  rust: TagColor;
   mysql: TagColor;
   bootstrap: TagColor;
   postgresql: TagColor;
@@ -61,4 +63,4 @@ interface CardColorsVariant {
   teal: CardColor;
 }
 
-export type { CardColorsVariant as CardColors, CardColor, TagColorKey, TagColors };
+export type { CardColor, CardColorsVariant as CardColors, TagColorKey, TagColors };
