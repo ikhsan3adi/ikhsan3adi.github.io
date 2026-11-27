@@ -28,7 +28,7 @@ export const renderer = (baseUrl: string, markedModule: { Renderer: new () => Ma
 
   renderer.image = (href, title, text) => {
     const alt = (title ?? text ?? '').replace(/"/g, '&quot;');
-    return `<img class="my-4 max-w-full h-auto" src="${href}" alt="${alt}" title="${alt}" />`;
+    return `<img class="max-w-full h-auto" src="${href}" alt="${alt}" title="${alt}" />`;
   };
 
   renderer.table = (header, body) => {
@@ -106,11 +106,28 @@ export const processHtml = (html: string, baseUrl?: string): string => {
   const base = baseUrl ?? '/';
   const doc = new DOMParser().parseFromString(html, 'text/html');
 
+  const resolveSrcset = (srcset: string): string =>
+    srcset
+      .split(',')
+      .map((part) => {
+        const trimmed = part.trim();
+        if (!trimmed) return trimmed;
+        const [url, ...descriptor] = trimmed.split(/\s+/);
+        const resolved = url.startsWith('http') ? url : new URL(url, base).toString();
+        return [resolved, ...descriptor].join(' ');
+      })
+      .join(', ');
+
   const imgs = doc.querySelectorAll('img');
   for (const img of imgs) {
     const src = img.getAttribute('src');
     if (src && !src.startsWith('http')) {
       img.setAttribute('src', new URL(src, base).toString());
+    }
+
+    const srcset = img.getAttribute('srcset');
+    if (srcset) {
+      img.setAttribute('srcset', resolveSrcset(srcset));
     }
 
     const existing = img.getAttribute('class') || '';
@@ -119,6 +136,42 @@ export const processHtml = (html: string, baseUrl?: string): string => {
     if (merged.length > 0) {
       img.setAttribute('class', [existing, ...merged].filter(Boolean).join(' '));
     }
+  }
+
+  const sources = doc.querySelectorAll('source[srcset]');
+  for (const source of sources) {
+    const srcset = source.getAttribute('srcset');
+    if (srcset) {
+      source.setAttribute('srcset', resolveSrcset(srcset));
+    }
+  }
+
+  const pictures = doc.querySelectorAll('picture');
+  for (const picture of pictures) {
+    const img = picture.querySelector('img');
+    const darkSource = picture.querySelector('source[media*="prefers-color-scheme"]');
+    if (!img || !darkSource) continue;
+
+    const media = darkSource.getAttribute('media') || '';
+    if (!/prefers-color-scheme:\s*dark/.test(media)) continue;
+
+    const lightSrc = img.getAttribute('src') || '';
+    const darkSrcset = darkSource.getAttribute('srcset') || '';
+    const darkSrc = darkSrcset.split(',')[0]?.trim().split(/\s+/)[0] || '';
+    if (!lightSrc || !darkSrc) continue;
+
+    const makeImage = (src: string, themeClass: string) => {
+      const clone = img.cloneNode(true) as HTMLImageElement;
+      clone.removeAttribute('srcset');
+      clone.setAttribute('src', src);
+      const cls = clone.getAttribute('class') || '';
+      clone.setAttribute('class', [cls, themeClass].filter(Boolean).join(' '));
+      return clone;
+    };
+
+    const fragment = doc.createDocumentFragment();
+    fragment.append(makeImage(lightSrc, 'md-theme-light'), makeImage(darkSrc, 'md-theme-dark'));
+    picture.replaceWith(fragment);
   }
 
   const anchors = doc.querySelectorAll('a[href]');

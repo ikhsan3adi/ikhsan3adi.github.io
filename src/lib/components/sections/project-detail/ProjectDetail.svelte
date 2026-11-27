@@ -555,9 +555,21 @@
   }
 
   :global(.markdown-content img) {
+    display: inline;
+    vertical-align: middle;
     max-width: 100%;
     height: auto;
-    margin: 1rem 0;
+    margin: 0.5rem 0 1rem 0;
+  }
+
+  :global(.markdown-content .md-theme-dark) {
+    display: none;
+  }
+  :global(.dark .markdown-content .md-theme-dark) {
+    display: inline;
+  }
+  :global(.dark .markdown-content .md-theme-light) {
+    display: none;
   }
 
   :global(.markdown-content table) {
