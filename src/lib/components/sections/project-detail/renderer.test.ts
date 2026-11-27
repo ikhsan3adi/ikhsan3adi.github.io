@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
-import { renderer } from './renderer';
+import { describe, expect, it, vi } from 'vitest';
+import { processHtml, renderer } from './renderer';
 
 type RendererModule = Parameters<typeof renderer>[1];
 
@@ -84,26 +84,6 @@ describe('renderer', () => {
       expect(result).toContain('<code');
       expect(result).toContain('const x = 1');
       expect(result).toContain('</code>');
-    });
-  });
-
-  describe('html (inline)', () => {
-    it('resolves relative image src with baseUrl', () => {
-      const { r } = createMockSetup();
-      const result = r.html('<img src="/images/foo.png">');
-      expect(result).toContain('src="https://github.com/images/foo.png"');
-    });
-
-    it('adds max-w-full class to images', () => {
-      const { r } = createMockSetup();
-      const result = r.html('<img src="https://example.com/img.png">');
-      expect(result).toContain('max-w-full');
-    });
-
-    it('resolves relative anchor href', () => {
-      const { r } = createMockSetup();
-      const result = r.html('<a href="/other-page">link</a>');
-      expect(result).toContain('href="https://github.com/other-page"');
     });
   });
 
@@ -193,6 +173,93 @@ describe('renderer', () => {
       const { r } = createMockSetup();
       const result = r.tablecell('Centered', { header: false, align: 'center' });
       expect(result).toContain('align="center"');
+    });
+  });
+});
+
+describe('processHtml', () => {
+  const base = 'https://github.com/user/repo/';
+
+  describe('img', () => {
+    it('resolves root-absolute src against the origin', () => {
+      const result = processHtml('<img src="/images/foo.png">', base);
+      expect(result).toContain('src="https://github.com/images/foo.png"');
+    });
+
+    it('resolves relative and dot-slash src against baseUrl', () => {
+      const relative = processHtml('<img src="images/foo.png">', base);
+      const dotSlash = processHtml('<img src="./images/foo.png">', base);
+      expect(relative).toContain('src="https://github.com/user/repo/images/foo.png"');
+      expect(dotSlash).toContain('src="https://github.com/user/repo/images/foo.png"');
+    });
+
+    it('leaves absolute http src untouched and adds max-w-full class', () => {
+      const result = processHtml('<img src="https://example.com/img.png">', base);
+      expect(result).toContain('src="https://example.com/img.png"');
+      expect(result).toContain('max-w-full');
+    });
+
+    it('resolves relative srcset URLs while keeping descriptors', () => {
+      const result = processHtml(
+        '<img src="/a.png" srcset="/a.png 1x, https://cdn.example.com/b.png 2x">',
+        base
+      );
+      expect(result).toContain(
+        'srcset="https://github.com/a.png 1x, https://cdn.example.com/b.png 2x"'
+      );
+    });
+  });
+
+  describe('anchor', () => {
+    it('resolves root-absolute and relative hrefs', () => {
+      const absolute = processHtml('<a href="/other-page">link</a>', base);
+      const relative = processHtml('<a href="other-page">link</a>', base);
+      const dotSlash = processHtml('<a href="./other-page">link</a>', base);
+      expect(absolute).toContain('href="https://github.com/other-page"');
+      expect(relative).toContain('href="https://github.com/user/repo/other-page"');
+      expect(dotSlash).toContain('href="https://github.com/user/repo/other-page"');
+    });
+
+    it('leaves mailto, tel, hash and external hrefs untouched', () => {
+      const html =
+        '<a href="mailto:x@example.com">mail</a>' +
+        '<a href="tel:+123">tel</a>' +
+        '<a href="#section">hash</a>' +
+        '<a href="https://example.com/page">ext</a>';
+      const result = processHtml(html, base);
+      expect(result).toContain('href="mailto:x@example.com"');
+      expect(result).toContain('href="tel:+123"');
+      expect(result).toContain('href="#section"');
+      expect(result).toContain('href="https://example.com/page"');
+    });
+  });
+
+  describe('picture', () => {
+    it('converts a theme picture into light/dark images', () => {
+      const html =
+        '<picture><source srcset="/dark.png" media="(prefers-color-scheme: dark)">' +
+        '<img src="/light.png" alt="Logo"></picture>';
+      const result = processHtml(html, base);
+      expect(result).not.toContain('<picture');
+      expect(result).not.toContain('<source');
+      expect(result).toContain('md-theme-light');
+      expect(result).toContain('md-theme-dark');
+      expect(result).toContain('src="https://github.com/light.png"');
+      expect(result).toContain('src="https://github.com/dark.png"');
+    });
+
+    it('resolves non-theme source srcset and keeps the picture', () => {
+      const html = '<picture><source srcset="images/a.webp"><img src="images/a.png"></picture>';
+      const result = processHtml(html, base);
+      expect(result).toContain('<picture');
+      expect(result).toContain('srcset="https://github.com/user/repo/images/a.webp"');
+      expect(result).toContain('src="https://github.com/user/repo/images/a.png"');
+    });
+
+    it('leaves a picture without a dark source untouched', () => {
+      const result = processHtml('<picture><img src="https://example.com/x.png"></picture>', base);
+      expect(result).toContain('<picture');
+      expect(result).toContain('src="https://example.com/x.png"');
     });
   });
 });
