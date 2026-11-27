@@ -23,6 +23,7 @@
 
   import { scrollState } from '$lib/scroll.svelte';
   import { getConfiguredMarked } from './marked-init';
+  import { processHtml } from './renderer';
 
   import Button from '$lib/components/buttons/Button.svelte';
   import TagChip from '$lib/components/TagChip.svelte';
@@ -348,7 +349,7 @@
               class="{rendering || loading ? 'hidden' : ''}
                 text-slate-600 dark:text-slate-300 markdown-content"
             >
-              {@html html}
+              {@html processHtml(html, project.readmeBaseUrl)}
             </div>
           {:catch err}
             <ReadmeStatusIndicator status="error" message={err.toString()} />

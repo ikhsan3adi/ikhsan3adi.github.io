@@ -1,5 +1,5 @@
-import type { Renderer as MarkedRenderer } from 'marked';
 import { createSlug, stripHtmlTagsDOM } from '$lib/utils';
+import type { Renderer as MarkedRenderer } from 'marked';
 
 export const renderer = (baseUrl: string, markedModule: { Renderer: new () => MarkedRenderer }) => {
   const renderer: MarkedRenderer = new markedModule.Renderer();
@@ -89,43 +89,6 @@ export const renderer = (baseUrl: string, markedModule: { Renderer: new () => Ma
     return `<code class="bg-slate-200 dark:bg-slate-600 px-1.5 py-0.5 rounded font-code text-rose-700 dark:text-rose-300">${code}</code>`;
   };
 
-  renderer.html = (html) => {
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-
-    const imgs = doc.querySelectorAll('img');
-    for (const img of imgs) {
-      // resolve relative src
-      const src = img.getAttribute('src');
-      if (src && !src.startsWith('http')) {
-        img.setAttribute('src', new URL(src, baseUrl).toString());
-      }
-
-      // ensure proper sizing classes
-      const existing = img.getAttribute('class') || '';
-      const needed = ['max-w-full'];
-      const merged = needed.filter((c) => !existing.includes(c));
-      if (merged.length > 0) {
-        img.setAttribute('class', [existing, ...merged].filter(Boolean).join(' '));
-      }
-    }
-
-    const anchors = doc.querySelectorAll('a[href]');
-    for (const a of anchors) {
-      const href = a.getAttribute('href');
-      if (
-        href &&
-        !href.startsWith('http') &&
-        !href.startsWith('mailto:') &&
-        !href.startsWith('tel:') &&
-        !href.startsWith('#')
-      ) {
-        a.setAttribute('href', new URL(href, baseUrl).toString());
-      }
-    }
-
-    return doc.body.innerHTML;
-  };
-
   renderer.blockquote = (quote) => {
     return (
       '<blockquote class="my-4 py-4 border-l-4 border-slate-300 dark:border-slate-600 pl-4 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300">' +
@@ -137,4 +100,40 @@ export const renderer = (baseUrl: string, markedModule: { Renderer: new () => Ma
   renderer.hr = () => '<hr class="my-4 border-slate-300 dark:border-slate-600" />';
 
   return renderer;
+};
+
+export const processHtml = (html: string, baseUrl?: string): string => {
+  const base = baseUrl ?? '/';
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+
+  const imgs = doc.querySelectorAll('img');
+  for (const img of imgs) {
+    const src = img.getAttribute('src');
+    if (src && !src.startsWith('http')) {
+      img.setAttribute('src', new URL(src, base).toString());
+    }
+
+    const existing = img.getAttribute('class') || '';
+    const needed = ['max-w-full text-slate-900 dark:text-white'];
+    const merged = needed.filter((c) => !existing.includes(c));
+    if (merged.length > 0) {
+      img.setAttribute('class', [existing, ...merged].filter(Boolean).join(' '));
+    }
+  }
+
+  const anchors = doc.querySelectorAll('a[href]');
+  for (const a of anchors) {
+    const href = a.getAttribute('href');
+    if (
+      href &&
+      !href.startsWith('http') &&
+      !href.startsWith('mailto:') &&
+      !href.startsWith('tel:') &&
+      !href.startsWith('#')
+    ) {
+      a.setAttribute('href', new URL(href, base).toString());
+    }
+  }
+
+  return doc.body.innerHTML;
 };
