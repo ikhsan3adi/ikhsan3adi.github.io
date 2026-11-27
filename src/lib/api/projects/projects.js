@@ -3,6 +3,19 @@ const githubApiLink = 'https://api.github.com/repos/ikhsan3adi';
 /** @type {import('./types').Project[]} */
 export const initialProjects = [
   {
+    id: 'lyrachi',
+    name: 'Lyrachi',
+    date: '2026-11-25',
+    url: `${githubApiLink}/lyrachi`,
+    description:
+      'Terminal app that shows synchronized lyrics for whatever your music player is playing, timed to playback. Written in Rust with ratatui. Picks up playback through MPRIS, Windows SMTC, macOS MediaRemote and AppleScript, MPD, and WebNowPlaying. Five display modes with word-level karaoke highlighting, translations, and duet detection. Lyrics resolve from local files and online providers, cached in SQLite. Also ships a headless mode for status bars like waybar. Published on crates.io.',
+    readmeBaseUrl: 'https://github.com/ikhsan3adi/lyrachi/raw/master/',
+    imageUrl:
+      'https://repository-images.githubusercontent.com/1469513763/39fd4253-dc2c-42fa-b4dd-abeac494e843',
+    readmeUrl: 'https://raw.githubusercontent.com/ikhsan3adi/lyrachi/master/README.md',
+    tags: ['rust', 'ratatui', 'tui', 'lyrics', 'cli']
+  },
+  {
     id: 'ai-sales-aegisworks',
     name: 'AI Sales Agent B2B & CRM Enterprise System',
     date: '2026-10-23',
