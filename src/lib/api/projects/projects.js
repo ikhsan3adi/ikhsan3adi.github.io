@@ -37,7 +37,7 @@ export const initialProjects = [
     date: '2026-08-01',
     url: `${githubApiLink}/gemini-web2api`,
     description:
-      "High-performance Go proxy that converts Google Gemini's web interface into an OpenAI-compatible API. Zero cost, no API key needed, single static binary. Features TLS impersonation to bypass Cloudflare/WAF, adjustable thinking depth (@think=N), and support for both Codex CLI and Gemini CLI.",
+      "High-performance Go proxy that converts Google Gemini's web interface into OpenAI-compatible and Anthropic Messages APIs. Zero cost, no API key needed, single static binary. Works with Codex CLI, Gemini CLI, and Claude Code. Features TLS impersonation to bypass Cloudflare/WAF, multimodal vision uploads, tool calling, adjustable thinking depth, stateful multi-turn sessions with context compression, and dynamic model discovery from your account roster.",
     readmeBaseUrl: 'https://github.com/ikhsan3adi/gemini-web2api/raw/main/',
     imageUrl:
       'https://repository-images.githubusercontent.com/1318987224/e6f7275b-f8ab-4934-957d-566ea25a2c7c',
